@@ -64,6 +64,12 @@ zmm10, zmm11, zmm12, zmm13, zmm14, zmm15, zmm16, zmm17, zmm18, zmm19,
 zmm20, zmm21, zmm22, zmm23, zmm24, zmm25, zmm26, zmm27, zmm28, zmm29,
 zmm30, zmm31
 
+;Opmask registers (AVX512)
+k0, k1, k2, k3, k4, k5, k6, k7
+
+;AMX tile registers
+tmm0, tmm1, tmm2, tmm3, tmm4, tmm5, tmm6, tmm7
+
 ;Memory Protection registers
 bnd0, bnd1, bnd2, bnd3, bndcfgu, bndcfgs, bndstatus
 

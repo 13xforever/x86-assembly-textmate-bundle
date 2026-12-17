@@ -1048,10 +1048,14 @@ contexts:
       scope: constant.language.register.control.asm.x86_64
     - match: '(?i)\b(?:(?:mm|st|fpr)[0-7])\b'
       scope: constant.language.register.mmx.asm.x86_64
-    - match: '(?i)\b(?:[xy]mm(?:[0-9]|1[0-5])|mxcsr)\b'
+    - match: '(?i)\b(?:[xy]mm(?:[0-9]|1[0-9]|2[0-9]|3[01])|mxcsr)\b'
       scope: constant.language.register.sse_avx.asm.x86_64
     - match: '(?i)\b(?:zmm(?:[12]?[0-9]|30|31))\b'
       scope: constant.language.register.avx512.asm.x86_64
+    - match: '(?i)\b(?:k[0-7])\b'
+      scope: constant.language.register.avx512.opmask.asm.x86_64
+    - match: '(?i)\b(?:tmm[0-7])\b'
+      scope: constant.language.register.amx.asm.x86_64
     - match: '(?i)\b(?:bnd(?:[0-3]|cfg[su]|status))\b'
       scope: constant.language.register.memory-protection.asm.x86_64
     - match: '(?i)\b(?:(?:[gil]dt)r?|tr)\b'
@@ -1061,8 +1065,6 @@ contexts:
     - match: '(?i)\b(?:cr8|dr(?:[89]|1[0-5])|efer|tpr|syscfg)\b'
       scope: constant.language.register.amd.asm.x86_64
     - match: '(?i)\b(?:db[0-367]|t[67]|tr[3-7]|st)\b'
-      scope: invalid.deprecated.constant.language.register.asm.x86_64
-    - match: '(?i)\b[xy]mm(?:1[6-9]|2[0-9]|3[01])\b'
       scope: invalid.deprecated.constant.language.register.asm.x86_64
 
   mnemonics: # see valid.asm for references
@@ -1078,7 +1080,9 @@ contexts:
     - include: mnemonics-avx2
     - include: mnemonics-tsx
     - include: mnemonics-sha
+    - include: mnemonics-sha512
     - include: mnemonics-avx512
+    - include: mnemonics-avx10
     - include: mnemonics-system
     - include: mnemonics-64bit
     - include: mnemonics-vmx
@@ -1090,6 +1094,7 @@ contexts:
     - include: mnemonics-uirq
     - include: mnemonics-esi
     - include: mnemonics-speculation
+    - include: mnemonics-apx
     - include: mnemonics-intel-manual-listing
     - include: mnemonics-intel-isa-xeon-phi
     - include: mnemonics-intel-isa-keylocker
@@ -1192,7 +1197,7 @@ contexts:
       scope: keyword.operator.word.mnemonic.sse.simd-integer
     - match: '(?i)\b(maskmovq|movntps|sfence)\b'
       scope: keyword.operator.word.mnemonic.sse.cacheability-control
-    - match: '(?i)\b(prefetch(nta|t[0-2]|w(t1)?))\b'
+    - match: '(?i)\b(prefetch(nta|t[0-2]|w(t1)?|it[01]))\b'
       scope: keyword.operator.word.mnemonic.sse.prefetch
   mnemonics-sse2:
     - match: '(?i)\b(mov([auhl]|msk)pd)\b'
@@ -1306,6 +1311,9 @@ contexts:
   mnemonics-sha:
     - match: '(?i)\b(sha(1rnds4|256rnds2|1nexte|(1|256)msg[12]))\b'
       scope: keyword.operator.word.mnemonic.sha
+  mnemonics-sha512:
+    - match: '(?i)\b(v((sha512|sm3)(msg[12]|rnds2)|sm4(key4|rnds4)))\b'
+      scope: keyword.operator.word.mnemonic.sha512
   mnemonics-avx512:
     - include: mnemonics-avx512f
     - include: mnemonics-avx512dq
@@ -1389,10 +1397,29 @@ contexts:
       scope: keyword.operator.word.mnemonic.avx512.fp16.fmaddsub
     - match: '(?i)\bv((min|max)ph|mov(sh|w))\b'
       scope: keyword.operator.word.mnemonic.avx512.fp16.max
+  mnemonics-avx10:
+    - match: '(?i)\b(vb(cstne(bf16|sh)2ps)|vcvtne(e|o)?(bf16|ph)2ps)\b'
+      scope: keyword.operator.word.mnemonic.avx10.ne-convert
+    - match: '(?i)\bv(add|div|max|min|mul|sub)bf16\b'
+      scope: keyword.operator.word.mnemonic.avx10.bf16.arithmetic
+    - match: '(?i)\bv(cmp|comis|fpclass|get(exp|mant)|rcp|reduce|rndscale|rsqrt|scalef|sqrt)bf16\b'
+      scope: keyword.operator.word.mnemonic.avx10.bf16.misc
+    - match: '(?i)\bvf(n?m(add|sub))(132|213|231)bf16\b'
+      scope: keyword.operator.word.mnemonic.avx10.bf16.fma
+    - match: '(?i)\bvminmax([ps][hsd]|bf16)\b'
+      scope: keyword.operator.word.mnemonic.avx10.minmax
+    - match: '(?i)\bvu?comxs[dhs]\b'
+      scope: keyword.operator.word.mnemonic.avx10.compare
+    - match: '(?i)\bvcvt(2|bias)?ph2(b|h)f8s?\b|\bvcvthf82ph\b|\bvcvt2ps2phx\b'
+      scope: keyword.operator.word.mnemonic.avx10.fp8-convert
+    - match: '(?i)\bvcvt(t?(bf16|ph|ps)2i(u)?bs|tp[ds]2u?(dq|qq)s|ts[ds]2u?sis)\b'
+      scope: keyword.operator.word.mnemonic.avx10.sat-convert
+    - match: '(?i)\bvdpphps\b'
+      scope: keyword.operator.word.mnemonic.avx10.vnni
   mnemonics-system:
-    - match: '(?i)\b((cl|st)ac|[ls]([gli]dt|tr|msw)|clts|arpl|lar|lsl|ver[rw]|inv(d|lpg|pcid)|wbinvd)\b'
+    - match: '(?i)\b((cl|st)ac|[ls]([gli]dt|tr|msw)|clts|arpl|lar|lsl|ver[rw]|inv(d|lpg|pcid)|wbinvd|lkgs)\b'
       scope: keyword.operator.word.mnemonic.system
-    - match: '(?i)\b(lock|hlt|rsm|(rd|wr)(msr|pkru|[fg]sbase)|rd(pmc|tscp?)|sys(enter|exit))\b'
+    - match: '(?i)\b(lock|hlt|rsm|(rdmsr(list)?|wrmsr(ns|list)?|urdmsr|uwrmsr)|(rd|wr)(pkru|[fg]sbase)|rd(pru|pmc|tscp?)|sys(enter|exit))\b'
       scope: keyword.operator.word.mnemonic.system
     - match: '(?i)\b(x((save(c|opt|s)?|rstors?)(64)?|[gs]etbv))\b'
       scope: keyword.operator.word.mnemonic.system
@@ -1400,7 +1427,7 @@ contexts:
     - match: '(?i)\b(cdqe|cqo|(cmp|lod|mov|sto)sq|cmpxchg16b|mov(ntq|sxd)|scasq|swapgs|sys(call|ret))\b'
       scope: keyword.operator.word.mnemonic.64-bit-mode
   mnemonics-vmx:
-    - match: '(?i)\b(vm(ptr(ld|st)|clear|read|write|launch|resume|xo(ff|n)|call|func)|inv(ept|vpid))\b'
+    - match: '(?i)\b(vm(ptr(ld|st)|clear|read|write|launch|resume|xo(ff|n)|call|func)|inv(ept|vpid)|seamcall|tdcall)\b'
       scope: keyword.operator.word.mnemonic.vmx
   mnemonics-smx:
     - match: '(?i)\b(getsec)\b'
@@ -1419,9 +1446,9 @@ contexts:
       scope: support.constant.sgx1.supervisor
     - match: '(?i)\be(enter|exit|getkey|report|resume)\b'
       scope: support.constant.sgx1.user
-    - match: '(?i)\be(aug|mod(pr|t))\b'
+    - match: '(?i)\be(aug|deccssa|mod(pr|t)|updatesvn)\b'
       scope: support.constant.sgx2.supervisor
-    - match: '(?i)\be(accept(copy)?|modpe)\b'
+    - match: '(?i)\be(accept(copy)?|modpe|verifyreport2)\b'
       scope: support.constant.sgx2.user
   mnemonics-cet:
     - match: '(?i)\b((inc|save(prev)?|rstor|rd)ssp|wru?ss|(set|clr)ssbsy|endbr(32|64))\b'
@@ -1429,10 +1456,10 @@ contexts:
     - match: '(?i)\bendbranch\b'
       scope: keyword.operator.word.mnemonic.cet.misc
   mnemonics-amx:
-    - match: '(?i)\b((ld|st)tilecfg|tdpb(f16ps|[su]{2}d)|tile(loadd(t1)?|release|stored|zero))\b'
+    - match: '(?i)\b((ld|st)tilecfg|tdp(b(f16ps|[su]{2}d)|fp16ps)|tcmm(rl|im)fp16ps|tile(loadd(t1)?|release|stored|zero))\b'
       scope: keyword.operator.word.mnemonic.amx
   mnemonics-uirq:
-    - match: '(?i)\b((cl|st|test)ui|senduipi|uiret)\b'
+    - match: '(?i)\b((cl|st|test)ui|senduipi|uiret|eret[su])\b'
       scope: keyword.operator.word.mnemonic.uirq
   mnemonics-esi:
     - match: '(?i)\benqcmds?\b'
@@ -1479,7 +1506,7 @@ contexts:
       scope: keyword.operator.word.mnemonic.other.vpb
     - match: '(?i)\bvpcompress[bw]\b'
       scope: keyword.operator.word.mnemonic.other.vpc
-    - match: '(?i)\bvp(dp(bu|ws)sds?)\b'
+    - match: '(?i)\bvp((dp[bw][us][us]ds?))\b'
       scope: keyword.operator.word.mnemonic.other.vpd
     - match: '(?i)\b(vperm(b|t2[bw])|vp(expand[bw]|extrtd))\b'
       scope: keyword.operator.word.mnemonic.other.vpe
@@ -1504,19 +1531,23 @@ contexts:
     - match: '(?i)\bv(4fn?(madd)[ps]s|p4dpwssds?)\b'
       scope: keyword.operator.word.mnemonic.xeon-phi
   mnemonics-intel-isa-keylocker:
-    - match: '(?i)\b(aes(enc|dec)(wide)?(128|256)kl|encodekey(128|256)|loadiwkey)\b'
+    - match: '(?i)\b(aes(enc|dec)(wide)?(128|256)kl|encodekey(128|256)|loadiwkey|pbndkb)\b'
       scope: keyword.operator.word.mnemonic.keylocker
 
   mnemonics-supplemental-amd:
     - match: '(?i)\b(bl([cs](fill|ic?|msk)|cs)|t1mskc|tzmsk)\b'
       scope: keyword.operator.word.mnemonic.supplemental.amd.general-purpose
-    - match: '(?i)\b(clgi|int3|invlpga|iretw|skinit|stgi|vm(load|mcall|run|save)|monitorx|mwaitx)\b'
+    - match: '(?i)\b(clgi|int3|invlpga|iretw|skinit|stgi|vm(load|mcall|run|save)|monitorx|mwaitx|invlpgb|tlbsync|vmgexit)\b'
       scope: keyword.operator.word.mnemonic.supplemental.amd.system
+    - match: '(?i)\b(psmash|pvalidate|rmp(adjust|chkd|opt|query|read|update))\b'
+      scope: keyword.operator.word.mnemonic.supplemental.amd.sev-snp
+    - match: '(?i)\b(vbitrev|vbmacor16x16x16)\b'
+      scope: keyword.operator.word.mnemonic.supplemental.amd.avx512
     - match: '(?i)\b([ls]lwpcb|lwp(ins|val))\b'
       scope: keyword.operator.word.mnemonic.supplemental.amd.profiling
     - match: '(?i)\b(movnts[ds])\b'
       scope: keyword.operator.word.mnemonic.supplemental.amd.memory-management
-    - match: '(?i)\b(prefetch|clzero)\b'
+    - match: '(?i)\b(mcommit|prefetch|clzero)\b'
       scope: keyword.operator.word.mnemonic.supplemental.amd.cache-management
     - match: '(?i)\b((extr|insert)q)\b'
       scope: keyword.operator.word.mnemonic.supplemental.amd.sse4.a
@@ -1544,11 +1575,37 @@ contexts:
       scope: keyword.operator.word.mnemonic.supplemental.via.padlock
 
   mnemonics-undocumented:
-    - match: '(?i)\b(ret[nf]|icebp|int1|int03|smi|ud1)\b'
+    - match: '(?i)\b(ret[nf]|icebp|int1|int03|smi|ud1|salc)\b'
       scope: keyword.operator.word.mnemonic.undocumented
   mnemonics-future-intel:
-    - include: mnemonics-future-intel-apx
-  mnemonics-future-intel-apx:
+    - include: mnemonics-future-intel-rao
+    - include: mnemonics-future-intel-movrs
+    - include: mnemonics-future-intel-amx
+    - include: mnemonics-future-intel-avx10
+  mnemonics-future-intel-rao:
+    - match: '(?i)\b(a(add|and|or|xor))\b'
+      scope: keyword.operator.word.mnemonic.future.rao
+    - match: '(?i)\b(vpmldsabflydq)\b'
+      scope: keyword.operator.word.mnemonic.future.pqc
+  mnemonics-future-intel-movrs:
+    - match: '(?i)\b((v?movrs[bwdq]?|prefetchrst2))\b'
+      scope: keyword.operator.word.mnemonic.future.movrs
+  mnemonics-future-intel-amx:
+    - match: '(?i)\b(tcvtrow(d2ps|ps2(bf16|ph)[hl])|tdp(b|h|bh|hb)f8ps|tileloaddrs(t1)?|tilemovrow)\b'
+      scope: keyword.operator.word.mnemonic.future.amx
+  mnemonics-future-intel-avx10:
+    - match: '(?i)\bvcvt((bias|ro)?ps2(b|h)f8s?|(b|h)f82(ps|bf16|bf4s|(b|h)f6s)|(b|h)f62hf8|bf42hf8|(2|bias)?(ph|bf16)2((b|h|u)f8s?|bf4s|(s|u)ns))\b'
+      scope: keyword.operator.word.mnemonic.future.avx10.convert
+    - match: '(?i)\b(vunpackb|vpmovssdb)\b'
+      scope: keyword.operator.word.mnemonic.future.avx10.mov
+    - match: '(?i)\bvpinterleave[lh][bw]\b'
+      scope: keyword.operator.word.mnemonic.future.avx10.shuffle
+    - match: '(?i)\bvbmacxor16x16x16\b'
+      scope: keyword.operator.word.mnemonic.future.avx10.bmm
+    - match: '(?i)\btop(1p[sd]|2phps|4mxb(ss|su|us|uu)ps|8fmx(n(ss|su|us|uu)|bf4)ps)\b'
+      scope: keyword.operator.word.mnemonic.future.ace.outer-product
+
+  mnemonics-apx:
     - match: '(?i)\b(c(cmp|test)(n?[bl]e?|[ft]|n?[osz]))\b'
       scope: keyword.operator.word.mnemonic.apx.ccmp_test
     - match: '(?i)\b(cfcmovn?([bl]e?|[opsz]))\b'
