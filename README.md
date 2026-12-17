@@ -9,9 +9,10 @@ Features
   * Legacy/undocumented registers and instructions
   * FPU/MMX/3DNow!
   * SSE/SSE2/(S)SSE3/SSE4/SSE4.1/SSE4.2/SSE4.a
-  * AVX/AVX2/AVX512, including pseudo-ops
-  * AES-NI/SHA
-  * VMX/SMX/MPX/SGX
+  * AVX/AVX2/AVX512/AVX10, including pseudo-ops
+  * AES-NI/SHA/SHA512/SM3/SM4
+  * AMX
+  * VMX/SMX/MPX/SGX/SEV-SNP
   * Key Locker
   * APX
   * other AMD/Cyrix/VIA and planned future Intel extensions
